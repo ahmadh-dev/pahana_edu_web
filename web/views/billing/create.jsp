@@ -175,7 +175,7 @@
     </style>
 </head>
 <body>
-    <%--<jsp:include page="../partials/header.jsp" />--%>
+    <jsp:include page="../partials/header.jsp" />
     
     <div class="container">
         <div class="page-header">

@@ -191,6 +191,21 @@
         .tab-content.active {
             display: block;
         }
+
+        .status-paid {
+            color: #27ae60;
+            font-weight: 600;
+        }
+
+        .status-pending {
+            color: #e67e22;
+            font-weight: 600;
+        }
+
+        .status-partial {
+            color: #3498db;
+            font-weight: 600;
+        }
     </style>
 </head>
 <body>
@@ -205,47 +220,50 @@
             </a>
         </div>
 
-        <div class="filters">
-            <div class="filter-group">
-                <label class="filter-label">Date From</label>
-                <input type="date" class="filter-input" name="dateFrom">
+        <form method="post" action="${pageContext.request.contextPath}/reports">
+            <input type="hidden" name="reportType" value="sales">
+            <div class="filters">
+                <div class="filter-group">
+                    <label class="filter-label">Date From</label>
+                    <input type="date" class="filter-input" name="startDate" value="${startDate}">
+                </div>
+                <div class="filter-group">
+                    <label class="filter-label">Date To</label>
+                    <input type="date" class="filter-input" name="endDate" value="${endDate}">
+                </div>
+                <div class="filter-group">
+                    <label class="filter-label">Report Type</label>
+                    <select class="filter-select" name="reportType">
+                        <option value="daily">Daily Sales</option>
+                        <option value="weekly">Weekly Summary</option>
+                        <option value="monthly">Monthly Summary</option>
+                        <option value="yearly">Yearly Summary</option>
+                    </select>
+                </div>
+                <button type="submit" class="filter-btn">Generate Report</button>
             </div>
-            <div class="filter-group">
-                <label class="filter-label">Date To</label>
-                <input type="date" class="filter-input" name="dateTo">
-            </div>
-            <div class="filter-group">
-                <label class="filter-label">Report Type</label>
-                <select class="filter-select" name="reportType">
-                    <option value="daily">Daily Sales</option>
-                    <option value="weekly">Weekly Summary</option>
-                    <option value="monthly">Monthly Summary</option>
-                    <option value="yearly">Yearly Summary</option>
-                </select>
-            </div>
-            <button class="filter-btn">Generate Report</button>
-        </div>
+        </form>
 
         <div class="summary-cards">
             <div class="summary-card">
                 <div class="summary-icon">💰</div>
                 <div class="summary-title">Total Sales</div>
-                <div class="summary-value">LKR 25,430.00</div>
+                <div class="summary-value">LKR <fmt:formatNumber value="${salesReport.totalSales}" pattern="#,##0.00"/></div>
             </div>
             <div class="summary-card">
                 <div class="summary-icon">📊</div>
                 <div class="summary-title">Average Order</div>
-                <div class="summary-value">LKR 1,245.50</div>
+                <div class="summary-value">LKR <fmt:formatNumber value="${salesReport.averageOrderValue}" pattern="#,##0.00"/></div>
             </div>
             <div class="summary-card">
                 <div class="summary-icon">📦</div>
                 <div class="summary-title">Items Sold</div>
-                <div class="summary-value">142</div>
+                <div class="summary-value">${salesReport.totalItemsSold}</div>
             </div>
             <div class="summary-card">
                 <div class="summary-icon">👥</div>
                 <div class="summary-title">Customers</div>
-                <div class="summary-value">18</div>
+                <div class="summary-value">${salesReport.totalCustomers}</div>
             </div>
         </div>
 
@@ -264,81 +282,86 @@
         </div>
 
         <div class="tab-content" id="table-tab">
-            <table class="report-table">
-                <thead>
-                    <tr>
-                        <th>Date</th>
-                        <th>Orders</th>
-                        <th>Items Sold</th>
-                        <th>Total Sales</th>
-                        <th>Average Order</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    <tr>
-                        <td>2025-01-15</td>
-                        <td>8</td>
-                        <td>24</td>
-                        <td>LKR 12,540.00</td>
-                        <td>LKR 1,567.50</td>
-                    </tr>
-                    <tr>
-                        <td>2025-01-14</td>
-                        <td>6</td>
-                        <td>18</td>
-                        <td>LKR 8,760.00</td>
-                        <td>LKR 1,460.00</td>
-                    </tr>
-                    <tr>
-                        <td>2025-01-13</td>
-                        <td>4</td>
-                        <td>12</td>
-                        <td>LKR 4,130.00</td>
-                        <td>LKR 1,032.50</td>
-                    </tr>
-                </tbody>
-            </table>
+            <c:choose>
+                <c:when test="${not empty salesReport.dailySummaries}">
+                    <table class="report-table">
+                        <thead>
+                            <tr>
+                                <th>Date</th>
+                                <th>Orders</th>
+                                <th>Items Sold</th>
+                                <th>Total Sales</th>
+                                <th>Average Order</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <c:forEach items="${salesReport.dailySummaries}" var="summary">
+                                <tr>
+                                    <!-- Use toString() to display LocalDate without formatting -->
+                                    <td>${summary.date}</td>
+                                    <td>${summary.orderCount}</td>
+                                    <td>${summary.itemsSold}</td>
+                                    <td>LKR <fmt:formatNumber value="${summary.totalSales}" pattern="#,##0.00"/></td>
+                                    <td>LKR <fmt:formatNumber value="${summary.averageOrder}" pattern="#,##0.00"/></td>
+                                </tr>
+                            </c:forEach>
+                        </tbody>
+                    </table>
+                </c:when>
+                <c:otherwise>
+                    <div class="no-data">No sales data available for the selected period</div>
+                </c:otherwise>
+            </c:choose>
         </div>
 
         <div class="tab-content" id="details-tab">
-            <table class="report-table">
-                <thead>
-                    <tr>
-                        <th>Invoice #</th>
-                        <th>Date</th>
-                        <th>Customer</th>
-                        <th>Items</th>
-                        <th>Amount</th>
-                        <th>Status</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    <tr>
-                        <td>INV-1001</td>
-                        <td>2025-01-15</td>
-                        <td>John Silva</td>
-                        <td>3</td>
-                        <td>LKR 4,300.00</td>
-                        <td>Paid</td>
-                    </tr>
-                    <tr>
-                        <td>INV-1002</td>
-                        <td>2025-01-15</td>
-                        <td>Saman Perera</td>
-                        <td>2</td>
-                        <td>LKR 2,650.00</td>
-                        <td>Pending</td>
-                    </tr>
-                    <tr>
-                        <td>INV-1003</td>
-                        <td>2025-01-14</td>
-                        <td>Nimal Fernando</td>
-                        <td>4</td>
-                        <td>LKR 8,500.00</td>
-                        <td>Partial</td>
-                    </tr>
-                </tbody>
-            </table>
+            <c:choose>
+                <c:when test="${not empty salesReport.invoices}">
+                    <table class="report-table">
+                        <thead>
+                            <tr>
+                                <th>Invoice #</th>
+                                <th>Date</th>
+                                <th>Customer</th>
+                                <th>Items</th>
+                                <th>Amount</th>
+                                <th>Status</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <c:forEach items="${salesReport.invoices}" var="invoice">
+                                <tr>
+                                    <td>${invoice.invoiceNumber}</td>
+                                    <!-- Use toString() to display LocalDate without formatting -->
+                                    <td>${invoice.date}</td>
+                                    <td>${invoice.customerName}</td>
+                                    <td>${invoice.itemCount}</td>
+                                    <td>LKR <fmt:formatNumber value="${invoice.amount}" pattern="#,##0.00"/></td>
+                                    <td>
+                                        <c:choose>
+                                            <c:when test="${invoice.status == 'PAID'}">
+                                                <span class="status-paid">${invoice.status}</span>
+                                            </c:when>
+                                            <c:when test="${invoice.status == 'PENDING'}">
+                                                <span class="status-pending">${invoice.status}</span>
+                                            </c:when>
+                                            <c:when test="${invoice.status == 'PARTIAL'}">
+                                                <span class="status-partial">${invoice.status}</span>
+                                            </c:when>
+                                            <c:otherwise>
+                                                ${invoice.status}
+                                            </c:otherwise>
+                                        </c:choose>
+                                    </td>
+                                </tr>
+                            </c:forEach>
+                        </tbody>
+                    </table>
+                </c:when>
+                <c:otherwise>
+                    <div class="no-data">No invoice data available for the selected period</div>
+                </c:otherwise>
+            </c:choose>
         </div>
     </div>
 
@@ -358,6 +381,23 @@
                 // Show the corresponding tab content
                 document.getElementById(this.dataset.tab + '-tab').classList.add('active');
             });
+        });
+
+        // Set default dates if not already set
+        window.addEventListener('DOMContentLoaded', function() {
+            const startDateInput = document.querySelector('input[name="startDate"]');
+            const endDateInput = document.querySelector('input[name="endDate"]');
+
+            if (!startDateInput.value) {
+                const thirtyDaysAgo = new Date();
+                thirtyDaysAgo.setDate(thirtyDaysAgo.getDate() - 30);
+                startDateInput.value = thirtyDaysAgo.toISOString().split('T')[0];
+            }
+
+            if (!endDateInput.value) {
+                const today = new Date();
+                endDateInput.value = today.toISOString().split('T')[0];
+            }
         });
     </script>
 </body>

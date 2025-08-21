@@ -297,7 +297,7 @@
                 </a>
             </li>
             <li>
-                <a href="${pageContext.request.contextPath}/reports/sales">
+                <a href="${pageContext.request.contextPath}/reports?type=sales">
                     <i class="fas fa-chart-bar"></i>
                     <span>Reports</span>
                 </a>

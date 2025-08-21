@@ -1,5 +1,6 @@
 <%@page contentType="text/html" pageEncoding="UTF-8"%>
 <%@ taglib prefix="c" uri="http://java.sun.com/jsp/jstl/core" %>
+<%@ taglib prefix="fmt" uri="http://java.sun.com/jsp/jstl/fmt" %>
 <!DOCTYPE html>
 <html>
 <head>
@@ -214,22 +215,22 @@
             <div class="summary-card card-items">
                 <div class="summary-icon">📦</div>
                 <div class="summary-title">Total Items</div>
-                <div class="summary-value">42</div>
+                <div class="summary-value">${totalItemsCount}</div>
             </div>
             <div class="summary-card card-value">
                 <div class="summary-icon">💰</div>
                 <div class="summary-title">Inventory Value</div>
-                <div class="summary-value">LKR 125,430.00</div>
+                <div class="summary-value">LKR <fmt:formatNumber value="${totalInventoryValue}" pattern="#,##0.00"/></div>
             </div>
             <div class="summary-card card-categories">
                 <div class="summary-icon">📚</div>
                 <div class="summary-title">Categories</div>
-                <div class="summary-value">3</div>
+                <div class="summary-value">${categoriesCount}</div>
             </div>
             <div class="summary-card card-low">
                 <div class="summary-icon">⚠️</div>
                 <div class="summary-title">Low Stock Items</div>
-                <div class="summary-value">5</div>
+                <div class="summary-value">${lowStockCount}</div>
             </div>
         </div>
 
@@ -255,7 +256,7 @@
                 </tr>
             </thead>
             <tbody>
-                <c:forEach items="${items}" var="item">
+                <c:forEach items="${inventoryReport}" var="item">
                     <tr>
                         <td>${item.sku}</td>
                         <td>${item.name}</td>
@@ -264,7 +265,7 @@
                                 ${item.category}
                             </span>
                         </td>
-                        <td>LKR ${item.price}</td>
+                        <td>LKR <fmt:formatNumber value="${item.price}" pattern="#,##0.00"/></td>
                         <td class="${item.stock <= item.minStock ? 'stock-warning' : 'stock-ok'}">
                             ${item.stock}
                         </td>
